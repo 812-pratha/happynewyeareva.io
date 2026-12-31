@@ -1177,7 +1177,7 @@ function buildFan() {
         <div class="card-face card-front">
           <div class="card-front-bg" style="background:${m.gradient}">
             ${m.photo
-              ? `<img src="${m.photo}" alt="${m.name}" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block;">`
+              ? `<img src="${m.photo}" alt="${m.name}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block;">`
               : `<div class="card-placeholder-icon">${m.icon}</div>`
             }
           </div>
@@ -1250,6 +1250,7 @@ function onCardClick(wrap, index) {
     launchFireworks(rect.left + rect.width / 2, rect.top + rect.height / 2, 2000);
     setTimeout(() => {
       showResult(MEMBERS[index]);
+      loadTrinkets('page-result');
       goTo('page-result');
     }, 1750);
   }, 700);
@@ -1424,6 +1425,23 @@ makeStars(document.getElementById('stars1'), 20);
 makeStars(document.getElementById('stars2'), 18);
 makeStars(document.getElementById('stars3'), 20);
 
+// Defer loading of page 2 & 3 trinkets — swap data-src → src on first visit
+document.querySelectorAll('#page-cards .trinket img, #page-result .trinket img').forEach(img => {
+  img.dataset.src = img.src;
+  img.removeAttribute('src');
+});
+function loadTrinkets(pageId) {
+  document.querySelectorAll(`#${pageId} .trinket img[data-src]`).forEach(img => {
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+  });
+}
+
+// All page-1 trinkets: decode async so they don't block first paint
+document.querySelectorAll('#page-landing .trinket img').forEach(img => {
+  img.decoding = 'async';
+});
+
 resizeFW();
 window.addEventListener('resize', resizeFW);
 
@@ -1438,7 +1456,7 @@ window.addEventListener('resize', resizeFW);
 buildFan();
 
 document.getElementById('btn-choose').addEventListener('click', () => {
-  showSpinPopup(() => { goTo('page-cards'); enterFan(); });
+  showSpinPopup(() => { loadTrinkets('page-cards'); goTo('page-cards'); enterFan(); });
 });
 </script>
 </body>
